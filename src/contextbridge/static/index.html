@@ -65,6 +65,23 @@
 
     const DEFAULT_BENCHMARK_ID = "default_mongo_migration";
 
+    // On Vercel, call the Render API directly to avoid Vercel rewrite proxy timeouts
+    // while keeping relative same-origin paths on localhost / Render itself.
+    const API_BASE = window.location.hostname.endsWith("vercel.app")
+      ? "https://contextbridge-api-zmuw.onrender.com"
+      : "";
+
+    async function apiFetch(path, options = {}) {
+      try {
+        return await fetch(`${API_BASE}${path}`, options);
+      } catch (err) {
+        if (API_BASE) {
+          throw new Error(`Could not reach backend (${API_BASE}). Render free tier may be waking up or restarting — please retry in a few seconds.`);
+        }
+        throw err;
+      }
+    }
+
     const SAMPLE_CONVERSATION = `User: We are migrating the UserAuth system. Goal: migrate auth DB from MongoDB to PostgreSQL.
 Assistant: Understood. Decision: decided to use Alembic for PostgreSQL migrations.
 User: Constraint: budget strictly requires zero database downtime during cutover.
@@ -216,7 +233,7 @@ User: Next step: implement PBKDF2 password upgrade script before running cutover
       }, [darkMode]);
 
       useEffect(() => {
-        fetch("/api/samples")
+        apiFetch("/api/samples")
           .then((r) => (r.ok ? r.json() : null))
           .then((data) => { if (data && data.samples) setSampleList(data.samples); })
           .catch(() => {});
@@ -237,7 +254,7 @@ User: Next step: implement PBKDF2 password upgrade script before running cutover
         setLoading(true);
         setError(null);
         try {
-          const res = await fetch("/api/compress", {
+          const res = await apiFetch("/api/compress", {
             method: "POST",
             headers: { "Content-Type": "application/json" },
             body: JSON.stringify({
@@ -261,7 +278,7 @@ User: Next step: implement PBKDF2 password upgrade script before running cutover
 
       const handleLoadSampleChat = async (sampleId) => {
         try {
-          const res = await fetch(`/api/samples/${sampleId}`);
+          const res = await apiFetch(`/api/samples/${sampleId}`);
           if (!res.ok) throw new Error("Failed to load sample");
           const data = await res.json();
           const suggestedBudget = ["fullstack_rag_assistant", "mlops_fraud_pipeline", "devops_k8s_migration"].includes(sampleId) ? 600 : 500;
@@ -295,7 +312,7 @@ User: Next step: implement PBKDF2 password upgrade script before running cutover
         setPrivacyScanLoading(true);
         setPrivacyReport(null);
         try {
-          const res = await fetch("/api/privacy", {
+          const res = await apiFetch("/api/privacy", {
             method: "POST",
             headers: { "Content-Type": "application/json" },
             body: JSON.stringify({ text: transcript, redact: redactEnabled }),
@@ -322,7 +339,7 @@ User: Next step: implement PBKDF2 password upgrade script before running cutover
         if (!loopInput.trim()) return;
         setLoopLoading(true);
         try {
-          const res = await fetch("/api/loop", {
+          const res = await apiFetch("/api/loop", {
             method: "POST",
             headers: { "Content-Type": "application/json" },
             body: JSON.stringify({
@@ -347,7 +364,7 @@ User: Next step: implement PBKDF2 password upgrade script before running cutover
         if (!transcript.trim()) return;
         setDocsLoading(true);
         try {
-          const res = await fetch("/api/docs", {
+          const res = await apiFetch("/api/docs", {
             method: "POST",
             headers: { "Content-Type": "application/json" },
             body: JSON.stringify({
@@ -379,7 +396,7 @@ User: Next step: implement PBKDF2 password upgrade script before running cutover
           Object.keys(docsResult.docs).forEach((fname) => {
             mergedFiles[fname] = docsEdits[fname] !== undefined ? docsEdits[fname] : docsResult.docs[fname];
           });
-          const res = await fetch("/api/docs/zip", {
+          const res = await apiFetch("/api/docs/zip", {
             method: "POST",
             headers: { "Content-Type": "application/json" },
             body: JSON.stringify({ files: mergedFiles, project_name: docsProjectName || "project" }),
@@ -409,7 +426,7 @@ User: Next step: implement PBKDF2 password upgrade script before running cutover
           const existingProgress = docsEdits["progress.md"] !== undefined
             ? docsEdits["progress.md"]
             : docsResult?.docs?.["progress.md"] || "";
-          const res = await fetch("/api/docs/merge-progress", {
+          const res = await apiFetch("/api/docs/merge-progress", {
             method: "POST",
             headers: { "Content-Type": "application/json" },
             body: JSON.stringify({ existing_progress_md: existingProgress, new_chat_text: mergeInput }),
