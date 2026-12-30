@@ -1,1 +1,1 @@
-web: uvicorn contextbridge.api:app --host 0.0.0.0 --port $PORT
+web: uvicorn contextbridge.api:app --app-dir src --host 0.0.0.0 --port $PORT

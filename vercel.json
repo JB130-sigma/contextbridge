@@ -1,0 +1,9 @@
+{
+  "outputDirectory": "src/contextbridge/static",
+  "rewrites": [
+    {
+      "source": "/api/(.*)",
+      "destination": "https://contextbridge-api.onrender.com/api/$1"
+    }
+  ]
+}
