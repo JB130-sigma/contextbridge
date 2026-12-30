@@ -1,0 +1,36 @@
+# Default configuration for ContextBridge
+
+pipeline:
+  token_budget: 1000
+  tokenizer: "cl100k_base"
+  embedding_model: "BAAI/bge-small-en-v1.5"
+
+segmentation:
+  similarity_threshold: 0.4
+  min_segment_size: 1
+
+scoring:
+  recency_weight: 0.3
+  frequency_weight: 0.2
+  type_weight: 0.5
+
+redundancy:
+  similarity_threshold: 0.80
+
+compression:
+  token_budget: 1000
+  section_minimums:
+    current_state: 1
+    constraint: 1
+    next_action: 1
+
+sections:
+  - goals
+  - requirements
+  - decisions
+  - constraints
+  - completed_tasks
+  - current_state
+  - unresolved_issues
+  - dependencies
+  - next_actions
