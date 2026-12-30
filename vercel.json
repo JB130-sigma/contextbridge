@@ -1,9 +1,12 @@
 {
+  "framework": null,
+  "installCommand": "",
+  "buildCommand": "",
   "outputDirectory": "src/contextbridge/static",
   "rewrites": [
     {
       "source": "/api/(.*)",
-      "destination": "https://contextbridge-api-zmuw.onrender.com//api/$1"
+      "destination": "https://contextbridge-api-zmuw.onrender.com/api/$1"
     }
   ]
 }
